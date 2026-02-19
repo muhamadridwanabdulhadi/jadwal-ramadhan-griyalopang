@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ramadhan Tiba</title>
+
+<!-- Google Font -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+body{
+    background:linear-gradient(180deg,#0f2027,#203a43,#14532d);
+    color:white;
+    overflow-x:hidden;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:flex-start;
+    padding:20px;
+}
+
+/* Moon Glow */
+.moon{
+    position:absolute;
+    top:60px;
+    right:80px;
+    width:100px;
+    height:100px;
+    background:radial-gradient(circle at 30% 30%,#fffacd,#ffd700);
+    border-radius:50%;
+    box-shadow:0 0 60px gold;
+    animation:float 6s ease-in-out infinite;
+}
+@keyframes float{
+    0%,100%{transform:translateY(0);}
+    50%{transform:translateY(-15px);}
+}
+
+/* Stars */
+.star{
+    position:absolute;
+    width:3px;
+    height:3px;
+    background:white;
+    border-radius:50%;
+    animation:blink 2s infinite alternate;
+}
+@keyframes blink{
+    from{opacity:0.2;}
+    to{opacity:1;}
+}
+
+h1{
+    margin-top:20px;
+    font-weight:700;
+    color:gold;
+    text-shadow:0 0 15px gold;
+}
+
+/* Glass Card */
+.card{
+    width:95%;
+    max-width:450px;
+    margin:20px auto;
+    padding:25px;
+    border-radius:20px;
+    background:rgba(255,255,255,0.08);
+    backdrop-filter:blur(15px);
+    box-shadow:0 8px 30px rgba(0,0,0,0.6);
+    transition:0.3s;
+}
+
+.card:hover{
+    transform:translateY(-5px);
+}
+
+.card h2{
+    text-align:center;
+    margin-bottom:15px;
+    color:#ffd700;
+}
+
+ol{
+    margin-left:20px;
+    line-height:1.8;
+}
+
+.countdown{
+    text-align:center;
+    font-size:18px;
+    margin-top:10px;
+    color:#ffd700;
+}
+
+button{
+    display:block;
+    margin:15px auto 0;
+    padding:10px 20px;
+    border:none;
+    border-radius:25px;
+    background:linear-gradient(45deg,gold,orange);
+    font-weight:bold;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+button:hover{
+    transform:scale(1.05);
+}
+
+.footer{
+    margin-top:20px;
+    font-size:14px;
+    color:#ddd;
+    text-align:center;
+}
+</style>
+
+<script>
+// ================= DATA =================
+const jadwal={
+"Sunday":["Ibu Aris","Ibu Ida Tipan","Ibu Iroh Nadip","Ibu Anggi","Ibu Asep","Ibu Bambang","Ibu Iwan"],
+"Monday":["Ibu Imas","Ibu Narso","Ibu Rastama","Ibu Sofi","Ibu Reno","Ibu Mentari","Ibu Suhadi"],
+"Tuesday":["Ibu Heri","Ibu Echi","Ibu Ratna","Ibu Dede","Ibu Sumiati","Teh Rani","Ibu Aira"],
+"Wednesday":["Ibu Enung Tias","Ibu Satria","Ibu Iskandar","Ibu Linus","Ibu Davina","Ibu Dakman","Ibu Sanggar","Toko Nasdang"],
+"Thursday":["Ibu Fika","Ibu Yayat","Ibu Sunil","Ibu Ansori","Ibu Qonita","Ibu Nesa","Ibu Mia"],
+"Friday":["Ibu RW","Ibu Susan","Ibu Andi","Ibu Uut","Ibu Yuyun","Ibu Ende","Hafifah Bordir"],
+"Saturday":["Ibu Lukman","Ibu Sartana","Ibu Datuk","Ibu Tomo","Ibu Bekti","Ibu Loundry","Ibu Pina Bella"]
+};
+
+const hariIndo={
+"Sunday":"Minggu","Monday":"Senin","Tuesday":"Selasa",
+"Wednesday":"Rabu","Thursday":"Kamis","Friday":"Jumat","Saturday":"Sabtu"
+};
+
+function tampilHari(){
+    const today=new Date();
+    const hari=today.toLocaleDateString('en-US',{weekday:'long'});
+    document.getElementById("hari").innerHTML=hariIndo[hari];
+
+    const list=document.getElementById("list");
+    list.innerHTML="";
+    jadwal[hari].forEach(n=>{
+        let li=document.createElement("li");
+        li.textContent=n;
+        list.appendChild(li);
+    });
+}
+
+// ================= MAGHRIB API =================
+async function ambilMaghrib(){
+    navigator.geolocation.getCurrentPosition(async pos=>{
+        const lat=pos.coords.latitude;
+        const lon=pos.coords.longitude;
+
+        const res=await fetch(`https://api.aladhan.com/v1/timings?latitude=${lat}&longitude=${lon}&method=2`);
+        const data=await res.json();
+        const maghrib=data.data.timings.Maghrib;
+
+        document.getElementById("maghrib").innerHTML="Waktu Maghrib: "+maghrib;
+        countdown(maghrib);
+    });
+}
+
+function countdown(waktu){
+    const [h,m]=waktu.split(":");
+    const target=new Date();
+    target.setHours(h,m,0);
+
+    setInterval(()=>{
+        const now=new Date();
+        const diff=target-now;
+
+        if(diff<=0){
+            document.getElementById("countdown").innerHTML="Waktu berbuka telah tiba 🤲";
+            return;
+        }
+
+        const jam=Math.floor(diff/(1000*60*60));
+        const menit=Math.floor((diff%(1000*60*60))/(1000*60));
+        const detik=Math.floor((diff%(1000*60))/1000);
+
+        document.getElementById("countdown").innerHTML=
+        `Menuju berbuka: ${jam}j ${menit}m ${detik}d`;
+    },1000);
+}
+
+// ================= MUSIC =================
+function toggleMusic(){
+    const audio=document.getElementById("musik");
+    audio.paused?audio.play():audio.pause();
+}
+
+// ================= STARS =================
+function buatBintang(){
+    for(let i=0;i<70;i++){
+        let star=document.createElement("div");
+        star.className="star";
+        star.style.top=Math.random()*100+"%";
+        star.style.left=Math.random()*100+"%";
+        star.style.animationDuration=(Math.random()*3+1)+"s";
+        document.body.appendChild(star);
+    }
+}
+
+window.onload=function(){
+    tampilHari();
+    ambilMaghrib();
+    buatBintang();
+}
+</script>
+
+</head>
+<body>
+
+<div class="moon"></div>
+
+<h1>🌙 Jadwal Takjil Ramadhan 🌙</h1>
+
+<div class="card">
+<h2 id="hari"></h2>
+<ol id="list"></ol>
+</div>
+
+<div class="card">
+<div id="maghrib" style="text-align:center;"></div>
+<div class="countdown" id="countdown"></div>
+<button onclick="toggleMusic()">🎵 Musik Ramadhan</button>
+</div>
+
+<audio id="musik" loop>
+<source src="https://zeroth-ivory-sghtszodnt.edgeone.app/studiokolomna-ramadan-ramadan-music-114323.mp3" type="audio/mpeg">
+</audio>
+
+<div class="footer">
+Semoga shodaqoh mendapatkan pahala dari Allah SWT 🤲
+</div>
+
+</body>
+</html>
+
